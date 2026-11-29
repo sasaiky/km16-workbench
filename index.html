@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5ef">
+  <title>KM16 · 键位工作台</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame header-content">
+      <div class="brand">
+        <img src="./mark.svg" width="41" height="41" alt="">
+        <div><strong>KM16</strong><span>键位工作台</span></div>
+      </div>
+      <div class="connect-controls">
+        <span id="device-status" class="status" data-kind="offline">未连接</span>
+        <button id="connect" class="button dark" type="button">连接 KM16</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="frame">
+    <div class="intro">
+      <div>
+        <p class="eyebrow">MMD KM16 <span></span> USB</p>
+        <h1 id="page-title" tabindex="-1">键位设置</h1>
+        <p id="page-subtitle" class="subtitle">选一个键或旋钮，点选修饰键和主键，就能配好快捷键。</p>
+      </div>
+      <div class="intro-actions">
+        <button id="demo" class="button quiet" type="button">体验示例</button>
+        <button id="toggle-tester" class="button quiet" type="button" aria-controls="tester-view">按键测试</button>
+      </div>
+    </div>
+
+    <div id="keymap-view" class="workspace">
+      <section class="card mapping" aria-labelledby="layout-title">
+        <div class="card-head">
+          <div class="section-heading"><span class="step">01</span><h2 id="layout-title">选择键位</h2></div>
+          <span class="meta">16 键 · 3 旋钮</span>
+        </div>
+        <div id="layers" class="layers" role="group" aria-label="键位层"></div>
+        <p class="layer-hint">点色标记录指示灯</p>
+        <div class="board">
+          <div class="keys" id="keys" role="group" aria-label="16 个按键"></div>
+          <div class="knobs" id="knobs" aria-label="三个旋钮"></div>
+        </div>
+        <p class="panel-note"><span class="legend-dot"></span><span id="layout-note">USB 连接后显示当前键位，也可以先体验示例。</span></p>
+      </section>
+
+      <section class="card editor" aria-labelledby="editor-title">
+        <div class="card-head">
+          <div class="section-heading"><span class="step">02</span><h2 id="editor-title">配置动作</h2></div>
+        </div>
+        <div class="edit-body">
+          <div class="selection">
+            <span id="target-name" class="target">尚未选择键位</span>
+            <span id="old-value" class="old-value">请先连接 KM16</span>
+          </div>
+          <div class="label-row">
+            <span>修饰键 <span class="muted">(可多选)</span></span>
+            <button id="capture" class="capture" type="button" aria-pressed="false">⌨ 用键盘录入</button>
+          </div>
+          <div id="modifiers" class="modifiers" role="group" aria-label="修饰键"></div>
+          <div class="palette-head">
+            <span id="main-label">主键 / 动作</span>
+            <span id="palette-note" class="muted"></span>
+          </div>
+          <div id="categories" class="categories" role="group" aria-label="动作分类"></div>
+          <div id="palette" class="palette" role="group" aria-labelledby="main-label"></div>
+        </div>
+        <div class="commit">
+          <div class="preview">
+            <div class="preview-toolbar">
+              <span>预览</span>
+              <div class="display-modes" role="group" aria-label="键名显示模式" title="仅更改键名和符号">
+                <button id="display-mac" type="button">Mac</button>
+                <button id="display-windows" type="button">Windows</button>
+              </div>
+            </div>
+            <output id="preview" aria-live="polite">—</output>
+          </div>
+          <div class="actions">
+            <button id="reset" class="button quiet reset" type="button">取消修改</button>
+            <button id="apply" class="button primary" type="button">应用到键盘</button>
+          </div>
+          <p id="notice" class="notice" role="status" aria-live="polite">只有点击「应用到键盘」才会更改设备。</p>
+        </div>
+      </section>
+    </div>
+    <div id="tester-view" class="workspace" hidden>
+      <section class="card mapping" aria-labelledby="matrix-title">
+        <div class="card-head">
+          <h2 id="matrix-title">实体按键</h2>
+          <span class="meta">KM16 USB 矩阵</span>
+        </div>
+        <p id="matrix-status" class="matrix-status" role="status"></p>
+        <div class="board test-board">
+          <div id="matrix-keys" class="keys" role="group" aria-label="16 个实体按键"></div>
+          <div id="matrix-knobs" class="knobs" role="group" aria-label="旋钮按压"></div>
+        </div>
+        <p class="panel-note">旋钮按下亮起时表示固件回报了该位置。</p>
+        <div class="test-readouts">
+          <div class="readout">
+            <span>最近检测到的实体位置</span>
+            <output id="matrix-recent">—</output>
+          </div>
+        </div>
+      </section>
+      <section class="card editor" aria-labelledby="system-key-title">
+        <div class="card-head"><h2 id="system-key-title">浏览器按键</h2><span class="meta">虚拟键盘</span></div>
+        <div class="test-readouts">
+          <div class="readout system-key-area">
+            <span>浏览器最近收到的按键 / 组合键</span>
+            <output id="system-key-result">—</output>
+            <p>在前台测试页直接按键。系统或浏览器保留的快捷键可能不显示，实体位置仍由左侧矩阵独立检测。</p>
+          </div>
+        </div>
+        <div class="virtual-board" role="group" aria-label="浏览器虚拟键盘">
+          <div class="virtual-scroll"><div id="virtual-main" class="virtual-main"></div></div>
+          <div class="virtual-extras">
+            <div id="virtual-navigation" class="virtual-grid navigation-keys" role="group" aria-label="导航和方向键"></div>
+            <div id="virtual-numpad" class="virtual-grid numpad-keys" role="group" aria-label="数字区"></div>
+          </div>
+          <div id="virtual-unsided" class="virtual-unsided" role="group" aria-label="侧别未知的修饰键" hidden></div>
+          <p class="virtual-legend"><span>实色 按住</span><span>浅色 最近按下</span></p>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <span class="local"><span class="legend-dot"></span> 配置只在本机和键盘之间传输</span>
+      <span>首次连接请用 Chrome，并关闭 Vial 或 MMD 配置页。</span>
+    </footer>
+  </main>
+  <dialog id="layer-light-dialog" class="card light-dialog" aria-labelledby="layer-light-title" aria-describedby="layer-light-help">
+    <div class="card-head">
+      <h2 id="layer-light-title">指示灯颜色</h2>
+      <button id="layer-light-close" class="button quiet" type="button">关闭</button>
+    </div>
+    <div class="light-body">
+      <p id="layer-light-help">选择你在键盘上看到的灯色。记录保存在此浏览器。</p>
+      <div id="layer-light-choices" class="light-choices" role="group" aria-label="指示灯颜色"></div>
+      <p id="layer-light-error" class="notice" data-tone="error" role="status" hidden></p>
+    </div>
+  </dialog>
+  <noscript>请启用 JavaScript 后使用此工具。</noscript>
+</body>
+</html>
